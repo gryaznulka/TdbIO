@@ -1032,9 +1032,26 @@ internal static class Cli
     {
         if (!cmd.SceneJson && !cmd.Html)
             throw new WrongKindException("TrimBIM export supports scene JSON and HTML.");
-        if (cmd.ProfileCatalogPath != null || cmd.ShapeCatalogPaths.Length > 0 || cmd.ReinforcementCatalogPath != null ||
-            cmd.ReinforcementModelOptionsPath != null)
-            throw new UsageException("Model catalogs and reinforcement options apply to model databases (.db1).");
+        string? db1Option = cmd switch
+        {
+            { TransparentParts: true } => "--transparent-parts",
+            { ModelViewId: not null } => "--model-view",
+            { IncludeModelViews: true } => "--model-views",
+            { IncludeGridAxes: true } => "--grid-axes",
+            { ReferenceVisibilityPath: not null } => "--reference-visibility",
+            { IncludeReferenceModels: true } => "--reference-models",
+            { TaskScenarioId: not null } => "--task-scenario",
+            { IncludeTaskSchedule: true } => "--task-schedule",
+            { ProfileCatalogPath: not null } => "--profile-catalog",
+            { MaterialCatalogPath: not null } => "--material-catalog",
+            { ShapeCatalogPaths.Length: > 0 } => "--shape-catalog",
+            { RoundBarAliases.Length: > 0 } => "--round-bar-alias",
+            { ReinforcementModelOptionsPath: not null } => "--rebar-model-options",
+            { ReinforcementCatalogPath: not null } => "--rebar-catalog",
+            _ => null,
+        };
+        if (db1Option != null)
+            throw new UsageException($"Option '{db1Option}' applies to model databases (.db1), not TrimBIM caches.");
         RequireSceneOutputPath(cmd);
         var result = TrimBimSceneReader.Read(document, Path.GetFileName(cmd.Path));
         WriteScene(w, result.Document, result.Diagnostics, cmd);
