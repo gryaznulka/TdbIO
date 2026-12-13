@@ -148,6 +148,8 @@ tdbio export sheet.dg.dpm sheet.json
 ```
 
 With `--scene-json` and no output path, the CLI streams the scene JSON to standard output.
+TrimBIM exports reject DB1-only options such as `--model-views`, `--grid-axes`, `--reference-models`,
+`--task-schedule` and model catalogs rather than ignoring them.
 
 Every command takes `--json` to write one JSON object instead of text. Warnings go to standard error and do not change
 the exit code. The IFC, scene and HTML exports warn on standard error how many parts are drawn as proxy boxes; the
