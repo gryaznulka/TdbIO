@@ -325,6 +325,34 @@ public sealed class CliTests : IDisposable
     }
 
     [Theory]
+    [InlineData("--transparent-parts", null)]
+    [InlineData("--model-view", "1")]
+    [InlineData("--model-views", null)]
+    [InlineData("--grid-axes", null)]
+    [InlineData("--reference-visibility", "xs_user.Test")]
+    [InlineData("--reference-models", null)]
+    [InlineData("--task-scenario", "0")]
+    [InlineData("--task-schedule", null)]
+    [InlineData("--profile-catalog", "profdb.bin")]
+    [InlineData("--material-catalog", "matdb.bin")]
+    [InlineData("--shape-catalog", "shapes")]
+    [InlineData("--round-bar-alias", "BAR")]
+    [InlineData("--rebar-catalog", "rebar_database.inp")]
+    public void TrimBimRejectsDb1OnlyOptionsBeforeWritingOutput(string option, string? value)
+    {
+        string file = File("cache.trb", TrimBimScenePayload());
+        string destination = Path.Combine(_folder, "cache.scene.json");
+        string[] args = value is null ? ["export", file, destination, option] : ["export", file, destination, option, value];
+
+        var result = Run(args);
+
+        Assert.Equal(Cli.ExitUsage, result.Exit);
+        Assert.Contains($"Option '{option}' applies to model databases (.db1), not TrimBIM caches.", result.Err, StringComparison.Ordinal);
+        Assert.Empty(result.Out);
+        Assert.False(System.IO.File.Exists(destination));
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void SceneJsonWritesInChunksToTheSuppliedOutput(bool indented)
